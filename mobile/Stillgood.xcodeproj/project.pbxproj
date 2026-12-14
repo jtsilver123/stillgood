@@ -1,0 +1,368 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0B142DA059B2162E8353B20B /* Stillgood.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7206FE1AF427DB82C7F00FD6 /* Stillgood.swift */; };
+		1923DA8D0467FA3CD38FF02E /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3576F5F3B5AFC506DA62B2E /* ProfileView.swift */; };
+		1BB4972845D0FEC8E14474AB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4855198DA36A90E0D5ED0B72 /* Assets.xcassets */; };
+		206AAA285BFAC4FF20A00856 /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4174BEB436DCBDC53248C5A /* Library.swift */; };
+		4595BF5DAB7C8426E4CFB679 /* Scanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F3A9F3BBA51C64D4313F913 /* Scanner.swift */; };
+		596ED3F910BBF53F946E7F71 /* Scope.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86DBD94C865235F0DC9A808F /* Scope.swift */; };
+		99B9A0D5838D691BC72DE131 /* ProfileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9682BA5B2070D80838451AB /* ProfileStore.swift */; };
+		9A1A460BE365E85BFA7DCD66 /* Review.swift in Sources */ = {isa = PBXBuildFile; fileRef = B98C23F8DC449CA3C6635DE4 /* Review.swift */; };
+		AA4EB03CB9D4EA4DEE6CF0B8 /* Match.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C0B5EA6FB5A8C52BBBBBA3E /* Match.swift */; };
+		AB0EFAD0403FAF5896C877E1 /* Art.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5566C65C8200361422640564 /* Art.swift */; };
+		B34F1AEB5582A32BB7ACEA4C /* Studio.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE434608B5C5AF88BE42A693 /* Studio.swift */; };
+		E50F4712F84841A901CAB05D /* Faces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B0A0BE79FFB7ADDE35FC3E3 /* Faces.swift */; };
+		FE8690C868045344A8ECD126 /* Account.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A5BFBEF75023B935A5B145C /* Account.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		3C0B5EA6FB5A8C52BBBBBA3E /* Match.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Match.swift; sourceTree = "<group>"; };
+		4855198DA36A90E0D5ED0B72 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		4A5BFBEF75023B935A5B145C /* Account.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Account.swift; sourceTree = "<group>"; };
+		5566C65C8200361422640564 /* Art.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Art.swift; sourceTree = "<group>"; };
+		7206FE1AF427DB82C7F00FD6 /* Stillgood.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stillgood.swift; sourceTree = "<group>"; };
+		86DBD94C865235F0DC9A808F /* Scope.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scope.swift; sourceTree = "<group>"; };
+		9B0A0BE79FFB7ADDE35FC3E3 /* Faces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Faces.swift; sourceTree = "<group>"; };
+		9F3A9F3BBA51C64D4313F913 /* Scanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scanner.swift; sourceTree = "<group>"; };
+		A4174BEB436DCBDC53248C5A /* Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
+		B98C23F8DC449CA3C6635DE4 /* Review.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Review.swift; sourceTree = "<group>"; };
+		CE434608B5C5AF88BE42A693 /* Studio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Studio.swift; sourceTree = "<group>"; };
+		D6961EFFEFAAC839576CDDF5 /* Stillgood.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Stillgood.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E9682BA5B2070D80838451AB /* ProfileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileStore.swift; sourceTree = "<group>"; };
+		F3576F5F3B5AFC506DA62B2E /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		267FF61B7571071E2AAF1295 = {
+			isa = PBXGroup;
+			children = (
+				926B48A03637B1D030FAFAC4 /* App */,
+				2DC9303CF131C66A9ED87F12 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		2DC9303CF131C66A9ED87F12 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D6961EFFEFAAC839576CDDF5 /* Stillgood.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		926B48A03637B1D030FAFAC4 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				4A5BFBEF75023B935A5B145C /* Account.swift */,
+				5566C65C8200361422640564 /* Art.swift */,
+				4855198DA36A90E0D5ED0B72 /* Assets.xcassets */,
+				9B0A0BE79FFB7ADDE35FC3E3 /* Faces.swift */,
+				A4174BEB436DCBDC53248C5A /* Library.swift */,
+				3C0B5EA6FB5A8C52BBBBBA3E /* Match.swift */,
+				E9682BA5B2070D80838451AB /* ProfileStore.swift */,
+				F3576F5F3B5AFC506DA62B2E /* ProfileView.swift */,
+				B98C23F8DC449CA3C6635DE4 /* Review.swift */,
+				9F3A9F3BBA51C64D4313F913 /* Scanner.swift */,
+				86DBD94C865235F0DC9A808F /* Scope.swift */,
+				7206FE1AF427DB82C7F00FD6 /* Stillgood.swift */,
+				CE434608B5C5AF88BE42A693 /* Studio.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0673E0E561754CDB78982CF9 /* Stillgood */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E30F9466364DADF6DBA7C323 /* Build configuration list for PBXNativeTarget "Stillgood" */;
+			buildPhases = (
+				808228CBC22D79FA861DD032 /* Sources */,
+				E3E74181B79BB8DA7383029B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Stillgood;
+			packageProductDependencies = (
+			);
+			productName = Stillgood;
+			productReference = D6961EFFEFAAC839576CDDF5 /* Stillgood.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D0967B5628135FF55AAC00D6 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					0673E0E561754CDB78982CF9 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = D1DD94E42F035CED5CF96BF8 /* Build configuration list for PBXProject "Stillgood" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 267FF61B7571071E2AAF1295;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 2DC9303CF131C66A9ED87F12 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				0673E0E561754CDB78982CF9 /* Stillgood */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E3E74181B79BB8DA7383029B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1BB4972845D0FEC8E14474AB /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		808228CBC22D79FA861DD032 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FE8690C868045344A8ECD126 /* Account.swift in Sources */,
+				AB0EFAD0403FAF5896C877E1 /* Art.swift in Sources */,
+				E50F4712F84841A901CAB05D /* Faces.swift in Sources */,
+				206AAA285BFAC4FF20A00856 /* Library.swift in Sources */,
+				AA4EB03CB9D4EA4DEE6CF0B8 /* Match.swift in Sources */,
+				99B9A0D5838D691BC72DE131 /* ProfileStore.swift in Sources */,
+				1923DA8D0467FA3CD38FF02E /* ProfileView.swift in Sources */,
+				9A1A460BE365E85BFA7DCD66 /* Review.swift in Sources */,
+				4595BF5DAB7C8426E4CFB679 /* Scanner.swift in Sources */,
+				596ED3F910BBF53F946E7F71 /* Scope.swift in Sources */,
+				0B142DA059B2162E8353B20B /* Stillgood.swift in Sources */,
+				B34F1AEB5582A32BB7ACEA4C /* Studio.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		17CCE3AB1ADFF8A766B1ADC5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 2;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Create an optional album of photos you choose to keep.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Compare your personal photos on this device. Only photos you select and confirm can be moved to Recently Deleted.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.1;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		4E5ABCC3C37994AD6F18208B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Stillgood.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_CFBundleDisplayName = Stillgood;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.stillgood.ios;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		9799137C8187F9489A2E132E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Stillgood.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_CFBundleDisplayName = Stillgood;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.stillgood.ios;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		BD5286A795C615FB29FCB6F1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 2;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Create an optional album of photos you choose to keep.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Compare your personal photos on this device. Only photos you select and confirm can be moved to Recently Deleted.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.1;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		D1DD94E42F035CED5CF96BF8 /* Build configuration list for PBXProject "Stillgood" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BD5286A795C615FB29FCB6F1 /* Debug */,
+				17CCE3AB1ADFF8A766B1ADC5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E30F9466364DADF6DBA7C323 /* Build configuration list for PBXNativeTarget "Stillgood" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9799137C8187F9489A2E132E /* Debug */,
+				4E5ABCC3C37994AD6F18208B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = D0967B5628135FF55AAC00D6 /* Project object */;
+}

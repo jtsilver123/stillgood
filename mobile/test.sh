@@ -1,0 +1,9 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")"
+d=$(mktemp -d)
+trap 'rm -rf "$d"' EXIT
+xcrun swiftc -module-cache-path "$d/cache" App/{Match,Scope,ProfileStore}.swift Tests/MobileTests.swift -o "$d/logic"
+"$d/logic"
+xcrun swiftc -module-cache-path "$d/cache" App/Scanner.swift Tests/ScanTests.swift -o "$d/scan"
+"$d/scan"

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleExecutable</key>
+	<string>Stillgood</string>
+	<key>CFBundleIconFile</key>
+	<string>App</string>
+	<key>CFBundleIdentifier</key>
+	<string>app.stillgood.mac</string>
+	<key>CFBundleName</key>
+	<string>Stillgood</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>5.4</string>
+	<key>CFBundleVersion</key>
+	<string>18</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Create the personal trip albums you approve.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Review your personal photos, organize keepers and delete only the photos you confirm.</string>
+</dict>
+</plist>
