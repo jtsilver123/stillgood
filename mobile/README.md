@@ -4,9 +4,13 @@ Open **Stillgood.xcodeproj** in Xcode. Select the Stillgood scheme and an iPhone
 
 ## Your profile
 
-Use Sign in with Apple or continue as a guest. Apple sign-in uses a local Keychain session. Each profile has separate local drafts. There is no server account or cross-device sync. Guest mode is shared by anyone using guest mode on this device.
+Use Sign in with Apple or continue as a guest. Apple sign-in uses a local Keychain session. Each profile has separate local drafts. Review decisions and face profiles stay local. Guest mode is shared by anyone using guest mode on this device.
 
 On Scan, tap **Set my face**, choose a personal photo and tap your face. Save up to three crops. Vision compares crops during review using general image similarity. It can miss faces or suggest the wrong person. **That’s me** protects the photo and reopens that group. Clearing a tag also reopens the group. Review the full image before queuing extras. Use Profile to clear face data or erase a local profile. Neither action alters Photos.
+
+## Optional iCloud progress
+
+Sign in with Apple and enable **Sync review progress with iCloud** in Profile on each device. Only newly reviewed photo markers and the grid setting are shared. Each device maps photos independently. If a photo is unavailable or a marker has not arrived, keep reviewing normally. **Reviewed elsewhere** requires a marker for every shot in the group and no local decision. Use **Skip reviewed elsewhere** in Groups to hide these groups temporarily. Markers never queue a deletion or choose a keeper. Undo changes a local decision and leaves the fact of review intact. Reset reviews or erase the profile with sync enabled to clear shared progress. Guest and sample reviews are excluded.
 
 ## Try it privately
 
@@ -15,7 +19,7 @@ Choose **Try a sample review** on Scan. Eight groups of illustrations let you te
 ## Install a development build
 
 1. Connect an iPhone or iPad to the Mac and select it in Xcode.
-2. Open the Stillgood target’s Signing & Capabilities tab. Select a development team. The Stillgood release uses `app.stillgood.ios`. For your own build, choose an identifier registered to your team and enable Sign in with Apple.
+2. Open the Stillgood target’s Signing & Capabilities tab. Select a development team. The Stillgood release uses `app.stillgood.ios`. For your own build, choose an identifier registered to your team and enable Sign in with Apple and iCloud Key-value storage. Update the entitlement suffix to match your own bundle identifier.
 3. Press Command-R and follow any signing and Developer Mode prompts on your device.
 
 This package contains source code for local development. A physical device needs a signed build.

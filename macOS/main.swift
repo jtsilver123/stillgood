@@ -4,15 +4,19 @@ import Cocoa
 import WebKit
 import Photos
 let names:[String]=[]
-let defaults=UserDefaults.standard
 func json(_ v:Any)->String {String(data:try! JSONSerialization.data(withJSONObject:v,options:[.fragmentsAllowed]),encoding:.utf8)!}
 final class ClipActions:NSObject{
  var block:((NSButton)->Void)?
  @objc func handle(_ sender:NSButton){block?(sender)}
 }
 class App:NSObject,NSApplicationDelegate,WKScriptMessageHandler,WKNavigationDelegate {
- let reviews=ReviewStore(db:defaults)
- var generationAtOpen=ReviewStore(db:defaults).generation
+ #if STILLGOOD_APPLE
+ let session=AppleSession()
+ var markers:MarkerBridge?
+ #endif
+ var defaults=ReviewDefaults(db:.standard,prefix:"")
+ var reviews:ReviewStore{ReviewStore(db:defaults)}
+ var generationAtOpen=""
  var window:NSWindow!
  var web:WKWebView!
  var trip="My Library"
@@ -83,9 +87,15 @@ class App:NSObject,NSApplicationDelegate,WKScriptMessageHandler,WKNavigationDele
   alert.alertStyle = .warning
   alert.messageText="Reset all scans?"
   alert.informativeText="Clear all \(count) saved choices across every trip, date search and All Photos? This also clears your last search, review position, checked boxes and undo history. Automatic resume will turn off.\n\nYour photos, albums, starred people and scan cache stay intact. You can’t undo this reset."
+  #if STILLGOOD_APPLE
+  if markers?.sync.enabled==true {alert.informativeText+=" Sync is on. This clears synced review markers on your devices too."}
+  #endif
   alert.addButton(withTitle:"Cancel")
   alert.addButton(withTitle:"Reset all scans").hasDestructiveAction=true
   guard alert.runModal() == .alertSecondButtonReturn else{return}
+  #if STILLGOOD_APPLE
+  markers?.reset()
+  #endif
   reviews.reset();generationAtOpen=reviews.generation
   decisions.removeAll();baseline.removeAll();scanIDs.removeAll();checkedGroups.removeAll()
   locked.removeAll();previous.removeAll();eligible.removeAll();scanDates.removeAll()
@@ -125,6 +135,15 @@ class App:NSObject,NSApplicationDelegate,WKScriptMessageHandler,WKNavigationDele
   window.title="Stillgood · 5.4";window.minSize=NSSize(width:880,height:640);window.contentView=web;window.center();window.makeKeyAndOrderFront(nil)
   let bar=NSMenu();let item=bar.addItem(withTitle:"Stillgood",action:nil,keyEquivalent:"");let m=NSMenu();item.submenu=m;m.addItem(withTitle:"Quit Stillgood",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q");NSApp.mainMenu=bar
   NSApp.activate(ignoringOtherApps:true)
+  #if STILLGOOD_APPLE
+  session.present(in:self)
+  #else
+  openLibrary()
+  #endif
+ }
+ func openLibrary(){
+  generationAtOpen=reviews.generation
+  window.contentView=web
   web.loadHTMLString(try! String(contentsOf:Bundle.main.resourceURL!.appendingPathComponent("index.html"),encoding:.utf8),baseURL:nil)
  }
  func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication)->Bool {true}
@@ -182,9 +201,9 @@ class App:NSObject,NSApplicationDelegate,WKScriptMessageHandler,WKNavigationDele
     if row["offset"]==nil {row["offset"]=TimeZone.current.secondsFromGMT(for:a.creationDate ?? Date())}
     metadata.append(row)
    }
-   let query=json(self.reviews.resume ? defaults.dictionary(forKey:self.reviews.metadata("search")) ?? [:] : [:])
-   let bookmark=json(self.reviews.resume ? defaults.dictionary(forKey:self.reviews.metadata("position")) ?? [:] : [:])
-   let identity=json(defaults.string(forKey:"profile.me") ?? "")
+   let query=json(self.reviews.resume ? self.defaults.dictionary(forKey:self.reviews.metadata("search")) ?? [:] : [:])
+   let bookmark=json(self.reviews.resume ? self.defaults.dictionary(forKey:self.reviews.metadata("position")) ?? [:] : [:])
+   let identity=json(self.defaults.string(forKey:"profile.me") ?? "")
    let script="catalogReady("+json(metadata)+","+query+","+bookmark+","+json(self.reviews.resume)+","+identity+")"
    DispatchQueue.main.async{
     self.catalog=byID;self.locationIndex=index
@@ -217,6 +236,9 @@ class App:NSObject,NSApplicationDelegate,WKScriptMessageHandler,WKNavigationDele
   if generationAtOpen != reviews.generation {
    status("Scans were reset in another window. Reopen Stillgood to start fresh.");return
   }
+  #if STILLGOOD_APPLE
+  if action=="progressSettings" {markers?.handle(b);return}
+  #endif
   if action=="identity",let name=b["name"] as? String,name.count<=256{defaults.set(name,forKey:"profile.me");return}
   if action=="play",let id=b["id"] as? String{playClip(id);return}
   if action=="groups",!busy,let sets=b["groups"] as? [[String]],b["trip"] as? String==trip{
@@ -239,6 +261,10 @@ class App:NSObject,NSApplicationDelegate,WKScriptMessageHandler,WKNavigationDele
   if action=="cancelScan" {previewProgress?.cancel();sizePass?.cancel();scanJob?.cancel();return}
   if action=="stars",let stars=b["stars"] as? [String]{defaults.set(stars,forKey:"stars");return}
   if action=="save",b["trip"] as? String == trip,let d=b["d"] as? [String:String],d.allSatisfy({allowed.contains($0.key) && ["keep","mark","favorite","later"].contains($0.value)}) {
+   #if STILLGOOD_APPLE
+   let reviewed=Set(d.compactMap{key,value in value != "later" && decisions[key] != value ? key:nil})
+   markers?.reviewed(reviewed)
+   #endif
    decisions=d;storeDraft();web.evaluateJavaScript("saved()");return
   }
   if busy {status("Please wait for Photos to finish.");return}
@@ -269,13 +295,18 @@ class App:NSObject,NSApplicationDelegate,WKScriptMessageHandler,WKNavigationDele
   }
   func safe(_ id:String)->Bool{
    guard current(id),let a=assets[id],simple(a),!a.isFavorite,a.canPerform(.delete),
-         checkedGroups.contains(where:{$0.contains(id)}),!a.mediaSubtypes.contains(.photoLive),
+         checkedGroups.contains(where:{$0.contains(id)}),
          let row=locationIndex[id],
          let people=row["friends"] as? [String],stars.isDisjoint(with:people) else{return false}
-   if groupFor[id] != nil || a.mediaSubtypes.contains(.photoLive) {
+   let originals=checkedGroups.first(where:{$0.contains(id)})
+   guard originals != nil else{return false}
+   if originals != nil || groupFor[id] != nil || a.mediaSubtypes.contains(.photoLive) {
     guard let survivor=retain[id],let group=groupFor[id],groupFor[survivor]==group,
       !chosen.contains(survivor),scanIDs.contains(survivor),current(survivor),
       ["keep","favorite"].contains(decisions[survivor] ?? ""),let other=assets[survivor] else{return false}
+    if let originals {
+     guard originals.contains(survivor),survivor != id,!locked.contains(survivor),simple(other) else{return false}
+    }
     if a.mediaSubtypes.contains(.photoLive) && !other.mediaSubtypes.contains(.photoLive){return false}
    }
    return true

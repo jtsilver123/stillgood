@@ -78,6 +78,22 @@ struct ProfileView: View {
           )
         }
         Section {
+          if studio.sync != nil {
+            Toggle(
+              "Sync review progress with iCloud",
+              isOn: Binding(get: { studio.syncEnabled }, set: { studio.setSync($0) }))
+            if studio.syncEnabled {
+              Toggle(
+                "Open the grid after scanning",
+                isOn: Binding(get: { studio.prefersGrid }, set: { studio.setGrid($0) }))
+            }
+            Text(studio.syncStatus).font(.caption).foregroundStyle(.secondary)
+            Text(
+              "Shares reviewed photo markers and the grid setting. Photos, faces, names and choices stay out of progress sync. Disabling sync leaves existing markers in iCloud."
+            ).font(.footnote).foregroundStyle(.secondary)
+          }
+        }
+        Section {
           Button(account.appleID == nil ? "Return to sign in" : "Sign out") { account.signOut() }
           Button("Erase this local profile", role: .destructive) { erase = true }
           if let message = account.error { Text(message) }
@@ -101,7 +117,9 @@ struct ProfileView: View {
       }
       .onAppear { name = studio.profile.name }
       .confirmationDialog(
-        "Erase this profile, face data and review drafts on this device?", isPresented: $erase,
+        studio.syncEnabled
+          ? "Erase this device’s profile, face data and drafts, and clear synced review progress?"
+          : "Erase this profile, face data and review drafts on this device?", isPresented: $erase,
         titleVisibility: .visible
       ) { Button("Erase profile", role: .destructive) { account.signOut(erase: true) } }
       .confirmationDialog(

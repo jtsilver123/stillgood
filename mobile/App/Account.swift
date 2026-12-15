@@ -45,9 +45,9 @@ enum SessionKey {
     let store = ProfileStore(user: id)
     do {
       let profile = try store.read()
-      studio?.cancel()
+      studio?.closeSession()
       appleID = id
-      studio = Studio(store: store, profile: profile)
+      studio = Studio(store: store, profile: profile, user: id)
       onboarding = id != nil && profile.references.isEmpty
       error = nil
     } catch { self.error = "Couldn’t open your local profile. Unlock your device and retry." }
@@ -65,7 +65,7 @@ enum SessionKey {
       }
     }
     generation = UUID()
-    studio?.cancel()
+    studio?.closeSession(erase: erase)
     studio = nil
     appleID = nil
     error = nil

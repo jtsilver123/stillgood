@@ -216,7 +216,10 @@ struct ScanView: View {
         Button("Reset reviews", role: .destructive) { studio.reset() }
         Button("Cancel", role: .cancel) {}
       } message: {
-        Text("This clears your decisions on this device. Your Photos library stays unchanged.")
+        Text(
+          studio.syncEnabled
+            ? "Clear decisions on this device and synced progress on all devices. Photos stays unchanged."
+            : "This clears your decisions on this device. Your Photos library stays unchanged.")
       }
   }
 }
@@ -240,6 +243,14 @@ struct GroupsView: View {
       }
       Text(studio.info.isEmpty ? "Your comparisons will appear here." : studio.info).font(.footnote)
         .foregroundStyle(.secondary)
+      if studio.syncEnabled && !studio.demo
+        && (!studio.reviewedElsewhere.isEmpty || studio.skipElsewhere)
+      {
+        Toggle(
+          "Skip reviewed elsewhere (\(studio.reviewedElsewhere.count))", isOn: $s.skipElsewhere
+        )
+        .font(.subheadline)
+      }
       Picker("Status", selection: $s.filter) {
         ForEach(ReviewFilter.allCases, id: \.self) { Text($0.rawValue).tag($0) }
       }.pickerStyle(.segmented)
@@ -298,16 +309,21 @@ struct GroupTile: View {
           ).background(.black.opacity(0.58), in: Capsule()).padding(6)
         }
       Text(group.kind.rawValue).font(.subheadline.bold())
-      Label(
-        choice == .later
-          ? "Later"
-          : choice != nil ? "Reviewed" : group.suggestion == nil ? "Your call" : "Suggested pick",
-        systemImage: choice == .later
-          ? "clock"
-          : choice != nil
-            ? "checkmark.circle.fill" : group.suggestion == nil ? "circle" : "star.fill"
-      )
-      .font(.caption).foregroundStyle(choice == nil ? Color.secondary : Color.pine)
+      if choice == nil && studio.reviewedElsewhere.contains(group.id) {
+        Label("Reviewed elsewhere", systemImage: "icloud").font(.caption).foregroundStyle(
+          Color.pine)
+      } else {
+        Label(
+          choice == .later
+            ? "Later"
+            : choice != nil ? "Reviewed" : group.suggestion == nil ? "Your call" : "Suggested pick",
+          systemImage: choice == .later
+            ? "clock"
+            : choice != nil
+              ? "checkmark.circle.fill" : group.suggestion == nil ? "circle" : "star.fill"
+        )
+        .font(.caption).foregroundStyle(choice == nil ? Color.secondary : Color.pine)
+      }
     }.padding(8).background(.white, in: .rect(cornerRadius: 18))
       .overlay(
         RoundedRectangle(cornerRadius: 18).stroke(

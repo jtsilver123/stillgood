@@ -11,18 +11,21 @@
 		1923DA8D0467FA3CD38FF02E /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3576F5F3B5AFC506DA62B2E /* ProfileView.swift */; };
 		1BB4972845D0FEC8E14474AB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4855198DA36A90E0D5ED0B72 /* Assets.xcassets */; };
 		206AAA285BFAC4FF20A00856 /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4174BEB436DCBDC53248C5A /* Library.swift */; };
+		3EB884A825E68F2854B3DB17 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 20AA7B6BA1B2540E110FFF72 /* PrivacyInfo.xcprivacy */; };
 		4595BF5DAB7C8426E4CFB679 /* Scanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F3A9F3BBA51C64D4313F913 /* Scanner.swift */; };
 		596ED3F910BBF53F946E7F71 /* Scope.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86DBD94C865235F0DC9A808F /* Scope.swift */; };
 		99B9A0D5838D691BC72DE131 /* ProfileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9682BA5B2070D80838451AB /* ProfileStore.swift */; };
 		9A1A460BE365E85BFA7DCD66 /* Review.swift in Sources */ = {isa = PBXBuildFile; fileRef = B98C23F8DC449CA3C6635DE4 /* Review.swift */; };
 		AA4EB03CB9D4EA4DEE6CF0B8 /* Match.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C0B5EA6FB5A8C52BBBBBA3E /* Match.swift */; };
 		AB0EFAD0403FAF5896C877E1 /* Art.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5566C65C8200361422640564 /* Art.swift */; };
+		AEBE6C22545E9D47B72D22DF /* Sync.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4C727AF4ADE272223B5FCD8 /* Sync.swift */; };
 		B34F1AEB5582A32BB7ACEA4C /* Studio.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE434608B5C5AF88BE42A693 /* Studio.swift */; };
 		E50F4712F84841A901CAB05D /* Faces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B0A0BE79FFB7ADDE35FC3E3 /* Faces.swift */; };
 		FE8690C868045344A8ECD126 /* Account.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A5BFBEF75023B935A5B145C /* Account.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		20AA7B6BA1B2540E110FFF72 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		3C0B5EA6FB5A8C52BBBBBA3E /* Match.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Match.swift; sourceTree = "<group>"; };
 		4855198DA36A90E0D5ED0B72 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		4A5BFBEF75023B935A5B145C /* Account.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Account.swift; sourceTree = "<group>"; };
@@ -32,6 +35,7 @@
 		9B0A0BE79FFB7ADDE35FC3E3 /* Faces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Faces.swift; sourceTree = "<group>"; };
 		9F3A9F3BBA51C64D4313F913 /* Scanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scanner.swift; sourceTree = "<group>"; };
 		A4174BEB436DCBDC53248C5A /* Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
+		B4C727AF4ADE272223B5FCD8 /* Sync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sync.swift; sourceTree = "<group>"; };
 		B98C23F8DC449CA3C6635DE4 /* Review.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Review.swift; sourceTree = "<group>"; };
 		CE434608B5C5AF88BE42A693 /* Studio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Studio.swift; sourceTree = "<group>"; };
 		D6961EFFEFAAC839576CDDF5 /* Stillgood.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Stillgood.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -65,6 +69,7 @@
 				9B0A0BE79FFB7ADDE35FC3E3 /* Faces.swift */,
 				A4174BEB436DCBDC53248C5A /* Library.swift */,
 				3C0B5EA6FB5A8C52BBBBBA3E /* Match.swift */,
+				20AA7B6BA1B2540E110FFF72 /* PrivacyInfo.xcprivacy */,
 				E9682BA5B2070D80838451AB /* ProfileStore.swift */,
 				F3576F5F3B5AFC506DA62B2E /* ProfileView.swift */,
 				B98C23F8DC449CA3C6635DE4 /* Review.swift */,
@@ -72,6 +77,7 @@
 				86DBD94C865235F0DC9A808F /* Scope.swift */,
 				7206FE1AF427DB82C7F00FD6 /* Stillgood.swift */,
 				CE434608B5C5AF88BE42A693 /* Studio.swift */,
+				B4C727AF4ADE272223B5FCD8 /* Sync.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -136,6 +142,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1BB4972845D0FEC8E14474AB /* Assets.xcassets in Resources */,
+				3EB884A825E68F2854B3DB17 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -158,6 +165,7 @@
 				596ED3F910BBF53F946E7F71 /* Scope.swift in Sources */,
 				0B142DA059B2162E8353B20B /* Stillgood.swift in Sources */,
 				B34F1AEB5582A32BB7ACEA4C /* Studio.swift in Sources */,
+				AEBE6C22545E9D47B72D22DF /* Sync.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -200,7 +208,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -219,7 +227,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -302,7 +310,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -327,7 +335,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

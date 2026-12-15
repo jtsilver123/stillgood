@@ -1,8 +1,21 @@
 import Foundation
 
+struct ReviewDefaults {
+ let db:UserDefaults
+ let prefix:String
+ func string(forKey key:String)->String?{db.string(forKey:prefix+key)}
+ func bool(forKey key:String)->Bool{db.bool(forKey:prefix+key)}
+ func dictionary(forKey key:String)->[String:Any]?{db.dictionary(forKey:prefix+key)}
+ func stringArray(forKey key:String)->[String]?{db.stringArray(forKey:prefix+key)}
+ func set(_ value:Any?,forKey key:String){db.set(value,forKey:prefix+key)}
+ func removeObject(forKey key:String){db.removeObject(forKey:prefix+key)}
+}
+
 // A new key after reset keeps any still-running older build from restoring a stale draft.
 struct ReviewStore {
- let db:UserDefaults
+ let db:ReviewDefaults
+ init(db:UserDefaults){self.db=ReviewDefaults(db:db,prefix:"")}
+ init(db:ReviewDefaults){self.db=db}
  static let scopes=["My Library"]
  static let epoch="review.generation"
  var generation:String { db.string(forKey:Self.epoch) ?? "" }

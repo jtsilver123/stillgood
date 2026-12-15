@@ -4,6 +4,14 @@ import Foundation
   let name="test.Stillgood."+UUID().uuidString
   let db=UserDefaults(suiteName:name)!
   defer{db.removePersistentDomain(forName:name)}
+  let account=ReviewDefaults(db:db,prefix:"test.")
+  let other=ReviewDefaults(db:db,prefix:"second.")
+  let signed=ReviewStore(db:account)
+  account.set(["sample":"keep"],forKey:signed.key("My Library"))
+  precondition(other.dictionary(forKey:signed.key("My Library"))==nil)
+  precondition(db.dictionary(forKey:signed.key("My Library"))==nil)
+  signed.reset()
+  precondition(!signed.generation.isEmpty && ReviewStore(db:other).generation.isEmpty)
   let s=ReviewStore(db:db)
   for _ in 0..<2{
    let original=s.generation

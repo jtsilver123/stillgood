@@ -7,3 +7,5 @@ xcrun swiftc -module-cache-path "$d/cache" App/{Match,Scope,ProfileStore}.swift 
 "$d/logic"
 xcrun swiftc -module-cache-path "$d/cache" App/Scanner.swift Tests/ScanTests.swift -o "$d/scan"
 "$d/scan"
+xcrun swiftc -module-cache-path "$d/cache" App/Sync.swift Tests/SyncChecks.swift -o "$d/sync"
+"$d/sync"

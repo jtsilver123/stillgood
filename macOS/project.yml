@@ -1,0 +1,31 @@
+name: StillgoodMac
+options:
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Automatic
+    GENERATE_INFOPLIST_FILE: NO
+    ENABLE_HARDENED_RUNTIME: YES
+    ENABLE_APP_SANDBOX: YES
+    SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) STILLGOOD_APPLE"
+targets:
+  Stillgood:
+    type: application
+    platform: macOS
+    sources:
+      - main.swift
+      - AppleSession.swift
+      - Sync.swift
+      - Scanner.swift
+      - Reset.swift
+      - index.html
+      - App.icns
+      - PrivacyInfo.xcprivacy
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: app.stillgood.ios
+      CODE_SIGN_ENTITLEMENTS: Stillgood.entitlements
+      INFOPLIST_FILE: Info.plist
+    scheme:
+      gatherCoverageData: false

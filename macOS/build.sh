@@ -5,6 +5,7 @@ out=$(mktemp -d)
 app="$out/Stillgood.app"
 mkdir -p "$app/Contents/"{MacOS,Resources}
 cp Info.plist "$app/Contents/"
+plutil -replace CFBundleIdentifier -string app.stillgood.mac "$app/Contents/Info.plist"
 cp App.icns index.html "$app/Contents/Resources/"
 xcrun swiftc -O -swift-version 5 -module-cache-path "$out/cache" main.swift Scanner.swift Reset.swift -o "$app/Contents/MacOS/Stillgood"
 codesign --force --sign - "$app"

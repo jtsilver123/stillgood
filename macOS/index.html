@@ -243,6 +243,12 @@ header{padding:10px 21px}.logo{letter-spacing:-.95px}
 <div class=row hidden id=dates><label>From <input type=date id=from onchange="search()"></label><label>Through <input type=date id=to onchange="search()"></label><button onclick="el('from').value=el('to').value='';search()">Clear dates</button></div>
 <div id=summary role=status></div>
 <small>Includes iCloud. Some originals may download. Only verified duplicate stills can be deleted.</small>
+<div id=progressSettings hidden>
+<label class=resume><input id=syncEnabled type=checkbox onchange="send('progressSettings',{kind:'enable',value:this.checked})"> Sync review progress with iCloud</label>
+<small>Shares review markers and your grid preference. Your choices, searches and photos stay local to Stillgood on this Mac.</small>
+<div id=gridPreference hidden><label class=resume><input id=syncGrid type=checkbox onchange="send('progressSettings',{kind:'grid',value:this.checked})"> Open Groups after scanning</label></div>
+<small role=status id=syncStatus></small>
+</div>
 <label class=resume><input type=checkbox id=resume onchange="setResume(this.checked)"> Resume my last search and group automatically</label>
 </section>
 <section id=progress hidden><div class=over>SCAN IN PROGRESS</div><h2 id=phase></h2><progress id=meter></progress><div class=row><span id=count></span><span class=grow></span><button id=stop onclick="stopScan()">Stop scan</button></div></section>
@@ -386,6 +392,20 @@ function save(){el('message').textContent='Saving…';send('save')}
 function cancelBrowse(){unlock();pending=false;el('body').innerHTML='<div class=center><h2>Connect your Personal Library</h2><button onclick="browse()">Connect Photos</button></div>'}
 function browse(){if(running)return;lockUI();statusText('Reading your Personal Library…');send('browse')}
 let previousFocus=null,returnTo=null,lastSearch=null,seen=new Set(),visibleNow=new Set()
+let syncedReview=new Set(),syncActive=false,preferGrid=false
+function showProgressSettings(payload){
+ syncActive=payload.enabled
+ preferGrid=syncActive&&payload.grid
+ syncedReview=new Set(syncActive?payload.marked:[])
+ el('progressSettings').hidden=false
+ el('syncEnabled').checked=syncActive
+ el('gridPreference').hidden=!syncActive
+ el('syncGrid').checked=preferGrid
+ el('syncStatus').textContent=payload.status
+ if(!syncActive&&['remote','new'].includes(overview.status))overview.status='all'
+ if(tab==='review'&&overview.active&&!queue&&!running)render(true)
+}
+function remoteGroup(g){return syncActive&&g.items.every(i=>!choice(i)&&syncedReview.has(A[i].u))}
 let autoResume=false
 function setResume(on){
  autoResume=on;el('resume').checked=on;send('setResume',{on})
@@ -450,7 +470,7 @@ function catalogReady(rows,last=null,bookmark=null,resume=false,me=''){
   x.src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='460' height='360'%3E%3Ctext x='230' y='184' text-anchor='middle' fill='%23eee' font-family='sans-serif' font-size='14'%3EOpen to load photo%3C/text%3E%3C/svg%3E"
  }
  indexTerms(rows);pending=false;unlock();tab='scan';report=null;A=[];D={};label='';undoLog=[];statusText('Press / to search or ? for shortcuts.');el('message').textContent='On this Mac'
- render();search()
+ render();search();send("progressSettings",{kind:"ready"})
 }
 function search(){
  if(running||!catalog.length&&pending)return
@@ -526,12 +546,14 @@ function mergeSignatures(data){
 function duplicates(h,done,locks){
  running=false;report=h;checked=new Set(done);locked=new Set(locks)
  report.seconds=((Date.now()-startTime)/1000).toFixed(1)
- if(h.groups.length)classify();else prioritize();
+ classify()
+ if(syncActive&&!h.stopped)send("progressSettings",{kind:"index",keys:Object.values(queues).flat().flatMap(g=>g.items.map(i=>A[i].u))})
+ if(preferGrid&&!queue&&!h.stopped)overview.active=true
  send('groups',{groups:[...queues.exact,...queues.similar].map(g=>g.items.map(i=>A[i].u))})
  el('early').hidden=true;el('early').innerHTML=''
  if(tab==='scan')tab='review'
  const idx=indexByID.get(returnTo)
- if(!queue&&autoResume&&returnTo&&idx!=null&&refs[idx]&&!choice(idx)&&!report.stopped){queue=refs[idx].type;focus=idx;browsingProtected=!actionable(refs[idx]);revisit=false}
+ if(!preferGrid&&!queue&&autoResume&&returnTo&&idx!=null&&refs[idx]&&!choice(idx)&&!report.stopped){queue=refs[idx].type;focus=idx;browsingProtected=!actionable(refs[idx]);revisit=false}
  returnTo=null
  el('progress').hidden=true
  if(queue){queue=refs[focus]?.type||'';if(queue)focus=compareState(refs[focus]).pick??focus}
@@ -698,7 +720,7 @@ function block(i){
  if(elsewhere.has(u))return 'Saved in another review'
  if(x.burst)return 'Burst'
  if(locked.has(u))return 'Edited or unverified'
- if(x.motion || refs[i]?.kind!=='file')return 'Only verified duplicate stills can be deleted'
+ if(refs[i]?.kind!=='file')return 'Only verified duplicate stills can be deleted'
  if((x.people||x.friends).some(n=>stars.includes(n)))return 'Starred person'
  if(!refs[i])return 'Outside review'
  if(x.motion&&refs[i].items.length===1)return 'Only Live Photo'
@@ -735,7 +757,7 @@ function pick(g){
  if(!y)return x.friends.length?result('Medium','Tagged in Photos: '+x.friends.join(', ')+'.'):result('Unsure',x.cat==='Other portraits'?'Check for familiar faces.':'Low detail could be intentional.',true)
  if(g.type==='exact'){
   if(x.motion&&!y.motion)return result('High','This copy also has motion and audio.')
-  if(g.kind==='file')return result('High','Identical still files. Either still works.')
+  if(g.kind==='file')return result('High','The still images match exactly.')
   if(pixels(w)>pixels(j)*1.15)return result(pixels(w)>pixels(j)*2?'High':'Medium',pixels(w).toFixed(1)+' MP vs '+pixels(j).toFixed(1)+' MP. More room to crop.')
   if(x.detail>y.detail*1.18&&x.detail>y.detail+2)return result('Medium','This preview has more visible detail.')
   return result('Close call','The previews look equally good. Pick one or keep both.',true)
@@ -925,7 +947,7 @@ function chooseSingle(v){
 function groupHeader(g){
  const gs=queues[queue],pos=gs.indexOf(g),total=gs.length,done=gs.filter(m=>!unfinished(m)).length
  const last=pos===total-1,stats=queueStats(),name=trip==='My Library'?label.split(' · ')[0]:trip
- const title=g.items.length===1?'Keep this photo?':'Which photo do you want to keep?'
+ const title=remoteGroup(g)?'Reviewed elsewhere':g.items.length===1?'Keep this photo?':'Which photo do you want to keep?'
  return '<div class=reviewHead><div class=title><div class=row><button class=bare onclick="go(\'review\')">‹ Results</button>'+(running?'':'<button onclick="showGrid()">Groups · G</button>')+'<h2>'+title+'</h2></div>'+
  '<div class=nav><button '+(!pos?'disabled':'')+' onclick="skip(-1)">Previous group <kbd>[</kbd></button><span>Group '+fmt(pos+1)+' of '+fmt(total)+'</span><button '+(last?'disabled':'')+' onclick="skip(1)">Next group <kbd>]</kbd></button></div></div>'+
  '<div class=groupStats><b>'+esc(name)+' · '+names[queue]+'</b><progress aria-label="Groups reviewed" max="'+total+'" value="'+done+'"></progress><span>'+fmt(done)+' reviewed</span><span>'+stats.text+'</span><span id=timer title="Active review time in this window">'+duration(elapsed())+'</span></div></div>'
@@ -944,7 +966,7 @@ function review(){
   const x=A[k],on=selected(k),protectedReason=block(k)||(p.guarded.includes(k)?'Only Live Photo':'')
   const badges=[]
   if(n>2)badges.push(num(k))
-  if(k===p.best&&!p.tie)badges.push('Recommended')
+  if(k===p.best&&!p.tie&&marks.length)badges.push('Recommended')
   if(protectedReason&&!on)badges.push(protectedReason)
   let tag=badges.join(' · ')
   let option='Keep '+side(k)
@@ -959,8 +981,12 @@ function review(){
  const where=n===2?side(w):num(w)
  let heading=empty?'Choose a keeper':waiting?(running?'Checking originals…':'Keeper unavailable'):saved?'Saved to your draft':p.manual?'Your pick · '+where:!p.tie&&p.w===p.best?'Keep '+where+' · '+p.level+' confidence':'Keeping '+where
  let reason=empty?p.why:waiting?(running?'You can choose a side while we verify the files.':'Try another keeper, keep all, or rescan.'):p.why
- if(!empty&&!waiting&&marks.some(i=>A[i].motion))reason+=' Live clips may differ.'
- if(!empty&&!waiting&&nkeep>1)reason+=' Protected photos stay.'
+ if(!empty&&!waiting&&marks.some(i=>A[i].motion))reason+=' Play both Live Photos to check for different motion or sound.'
+ if(!empty&&!waiting&&nkeep>1){
+   const protections=distinct(items.filter(i=>i!==w&&p.guarded.includes(i)).map(i=>block(i)||'Only Live Photo'))
+   if(!marks.length&&!saved)heading=n===2?'Keep both':'Keep all'
+   reason+=(protections.length?' Keeping extra copies: '+protections.join(', ')+'.':'')
+  }
  if(!empty&&!waiting&&marks.length&&n>2)reason+=' '+marks.length+' to review for deletion.'
  let summary=marks.length?(nkeep===1?'Keep '+where:'Keep '+nkeep)+' · Queue '+(n===2?side(marks[0]):marks.length)+' for deletion':'Keep '+(n===2?'both':'all '+n)
  const next=overview.returning?'Back to groups':queues[queue].at(-1)===g?'Back to results':'Next group'
@@ -1452,6 +1478,7 @@ function holdContext(){
   (!document.hasFocus||document.hasFocus())
 }
 function autoReason(g){
+ if(g?.items.some(i=>A[i].motion))return 'Paused · Check Live Photo clips individually.'
  if(!g||g.items.length!==2)return 'Paused · Review this group individually.'
  if(g.items.some(i=>A[i].isMe)&&!g.items.every(i=>A[i].isMe))return 'Paused · Check your face tags.'
  const p=groupPlan(g)
@@ -1516,6 +1543,8 @@ function gridStatus(g){
 }
 function gridItems(){
  const rows=overview.kind==='all'?Object.values(queues).flat():queues[overview.kind]
+ if(overview.status==='remote')return rows.filter(remoteGroup)
+ if(overview.status==='new')return rows.filter(g=>unfinished(g)&&!remoteGroup(g))
  return overview.status==='all'?rows:rows.filter(g=>gridStatus(g)===overview.status)
 }
 function showGrid(){
@@ -1548,13 +1577,13 @@ function gridView(){
  let start=gridCount*overview.at
  let head='<div class=title><div class=row><button class=bare onclick="go(\'review\')">‹ Results</button><h1>Groups</h1><small>'+fmt(rows.length)+' groups</small></div>'+
  '<div class=nav><button '+(!overview.at?'disabled':'')+' onclick="pageGrid(-1)">[ Previous</button> Page '+(overview.at+1)+' of '+n+' <button '+(overview.at>=n-1?'disabled':'')+' onclick="pageGrid(1)">Next ]</button></div></div>'+
- '<div class="row wrap filters">'+segment('kind',{all:'All types',exact:'Duplicates',similar:'Similar',clutter:'Clutter'})+segment('status',{all:'All',open:'To review',done:'Reviewed',later:'Later'})+'</div>'+
+ '<div class="row wrap filters">'+segment('kind',{all:'All types',exact:'Duplicates',similar:'Similar',clutter:'Clutter'})+segment('status',{all:'All',open:'To review',done:'Reviewed',later:'Later',...(syncActive?{new:'Skip reviewed',remote:'Reviewed elsewhere'}:{})})+'</div>'+
  '<small>Open any group. Saving returns here. Use [ ] to change pages, or G to return to results.</small>'
  if(!rows.length)return head+'<div class=center>No groups match these filters.<button onclick="clearGrid();showGrid()">Show all groups</button></div>'
  return head+'<div class=contactSheet>'+rows.slice(start,start+gridCount).map((g,j)=>{
   const id=groupStart(g),state=gridStatus(g),p=pick(g)
   const shots=[id,...g.items.filter(i=>i!==id)].slice(0,2)
-  const title={done:'Reviewed',later:'Later',open:p.tie?'Your call':p.level+' confidence'}[state]
+  const title=remoteGroup(g)?'Reviewed elsewhere':{done:'Reviewed',later:'Later',open:p.tie?'Your call':p.level+' confidence'}[state]
   return '<button class="pairTile '+state+(overview.cursor===groupKey(g)?' current':'')+'" onclick="jumpGroup('+id+')">'+
   '<span class=pairPics>'+shots.map(i=>'<img alt="" data-i="'+i+'" src="'+(lookup.get(i)?.src||A[i].src)+'">').join('')+'<b>'+g.items.length+(g.items.length===1?' shot':' shots')+'</b></span>'+
   '<strong>'+groupKind[g.kind]+'</strong><span>'+esc(date(A[id].date))+'</span><small>'+title+'</small></button>'
