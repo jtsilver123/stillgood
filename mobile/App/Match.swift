@@ -29,7 +29,7 @@ struct Print: Codable {
     var sum = 0
     for i in rgb.indices {
       sum += abs(Int(rgb[i]) - Int(other.rgb[i]))
-      if sum > 768 * 23 { return 255 }
+      if sum > 768 * 35 { return 255 }
     }
     return Double(sum) / 768
   }
@@ -132,24 +132,33 @@ enum Matcher {
       result.append(Match(.visual, members))
       used.formUnion(members.map(\.id))
     }
-    var run = [Shot]()
-    func flush() {
-      if run.count > 1 { result.append(Match(.similar, run)) }
-      run = []
-    }
+    // Look past intervening shots, but anchor each set to prevent drift.
+    var runs = [[Shot]]()
     for shot in pool where !used.contains(shot.id) {
-      guard let date = shot.date, let f = shot.print else {
-        flush()
-        continue
+      guard let date = shot.date, let f = shot.print else { continue }
+      var best: Int?
+      var score = Double.infinity
+      for i in runs.indices.suffix(12) {
+        guard runs[i].count < 30, let first = runs[i].first, let start = first.date,
+          let anchor = first.print, let last = runs[i].last, let previous = last.print
+        else { continue }
+        let gap = abs(start.timeIntervalSince(date))
+        guard gap <= 90 else { continue }
+        let distance = f.distance(anchor)
+        let rapid =
+          gap <= 20 && abs((last.date ?? start).timeIntervalSince(date)) <= 10
+          && (shot.width > shot.height) == (first.width > first.height)
+        guard distance <= 22 || (rapid && distance <= 34 && f.distance(previous) <= 30) else {
+          continue
+        }
+        if distance < score {
+          score = distance
+          best = i
+        }
       }
-      if let first = run.first, let start = first.date, let p = first.print,
-        abs(start.timeIntervalSince(date)) > 90 || f.distance(p) > 22 || run.count >= 30
-      {
-        flush()
-      }
-      run.append(shot)
+      if let best { runs[best].append(shot) } else { runs.append([shot]) }
     }
-    flush()
+    for run in runs where run.count > 1 { result.append(Match(.similar, run)) }
     return result
   }
 }

@@ -241,7 +241,7 @@ header{padding:10px 21px}.logo{letter-spacing:-.95px}
 <section id=recap></section><section id=prompt>
 <div class="row wrap" style="justify-content:space-between"><div class=over>PERSONAL LIBRARY</div><label hidden for=identity>My face &nbsp;<select id=identity onchange="changeIdentity(this.value)" style="max-width:220px;padding:6px 12px;border-radius:10px;background:white;color:inherit;font:inherit;border:1px solid #d8ded8"></select></label></div>
 <div class=title><h1>Which photos should we sort?</h1><button id=refresh class=bare onclick="browse()">Refresh photos</button></div>
-<div class="row searchrow"><div class=searchbox><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id=query type=search role=combobox aria-expanded=false aria-autocomplete=list aria-haspopup=listbox aria-controls=suggestions autocomplete=off spellcheck=false placeholder="Search dates, e.g. “last November”" onfocus="showMenu()" onclick="if(!options.length)showMenu()" oninput="search();showMenu()" onblur="closeMenu()" aria-label="Search by date"><button id=clearSearch hidden type=button aria-label="Clear search and dates" title="Clear search and dates" onclick="clearSearch()">Clear</button><div id=suggestions role=listbox aria-label="Photo searches" hidden></div></div><button id=go class=primary onclick="scan()">Scan photos</button></div>
+<div class="row searchrow"><div class=searchbox><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id=query type=search role=combobox aria-expanded=false aria-autocomplete=list aria-haspopup=listbox aria-controls=suggestions autocomplete=off spellcheck=false placeholder="Search a place or date, e.g. “Vietnam last October”" onfocus="showMenu()" onclick="if(!options.length)showMenu()" oninput="search();showMenu()" onblur="closeMenu()" aria-label="Search by place or date"><button id=clearSearch hidden type=button aria-label="Clear search and dates" title="Clear search and dates" onclick="clearSearch()">Clear</button><div id=suggestions role=listbox aria-label="Photo searches" hidden></div></div><button id=go class=primary onclick="scan()">Scan photos</button></div>
 <div class="row wrap examples"><button onclick="suggest('')">Everything</button><button onclick="suggest('Last 30 days')">Last 30 days</button><button onclick="el('dates').hidden=!el('dates').hidden">Pick dates</button></div>
 <div class=row hidden id=dates><label>From <input type=date id=from onchange="search()"></label><label>Through <input type=date id=to onchange="search()"></label><button onclick="el('from').value=el('to').value='';search()">Clear dates</button></div>
 <div id=summary role=status></div>
@@ -1396,6 +1396,9 @@ function candidates(input,now=new Date()){
   add('')
   if(!constrained){add('Last 30 days');add('Last month')}
   for(let t of Object.keys(scopes).sort())add(t+' trip')
+  const locations=new Map()
+  for(const x of catalog)for(const place of x.places||[])locations.set(place,(locations.get(place)||0)+1)
+  for(const [place] of [...locations].sort((a,b)=>b[1]-a[1])){if(out.length>=6)break;add(place,'Location')}
   return out
  }
  const parsed=dates(typed,now)

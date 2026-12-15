@@ -14,8 +14,10 @@
 		3EB884A825E68F2854B3DB17 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 20AA7B6BA1B2540E110FFF72 /* PrivacyInfo.xcprivacy */; };
 		4595BF5DAB7C8426E4CFB679 /* Scanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F3A9F3BBA51C64D4313F913 /* Scanner.swift */; };
 		596ED3F910BBF53F946E7F71 /* Scope.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86DBD94C865235F0DC9A808F /* Scope.swift */; };
+		876A29E2072892AEE5F7443A /* World.json in Resources */ = {isa = PBXBuildFile; fileRef = C335593C44EE4884DDCB12F0 /* World.json */; };
 		99B9A0D5838D691BC72DE131 /* ProfileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9682BA5B2070D80838451AB /* ProfileStore.swift */; };
 		9A1A460BE365E85BFA7DCD66 /* Review.swift in Sources */ = {isa = PBXBuildFile; fileRef = B98C23F8DC449CA3C6635DE4 /* Review.swift */; };
+		A66045747007081B0F5BCDFF /* World.swift in Sources */ = {isa = PBXBuildFile; fileRef = F340B5BDD87346FCADDC69C9 /* World.swift */; };
 		AA4EB03CB9D4EA4DEE6CF0B8 /* Match.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C0B5EA6FB5A8C52BBBBBA3E /* Match.swift */; };
 		AB0EFAD0403FAF5896C877E1 /* Art.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5566C65C8200361422640564 /* Art.swift */; };
 		AEBE6C22545E9D47B72D22DF /* Sync.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4C727AF4ADE272223B5FCD8 /* Sync.swift */; };
@@ -37,9 +39,11 @@
 		A4174BEB436DCBDC53248C5A /* Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
 		B4C727AF4ADE272223B5FCD8 /* Sync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sync.swift; sourceTree = "<group>"; };
 		B98C23F8DC449CA3C6635DE4 /* Review.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Review.swift; sourceTree = "<group>"; };
+		C335593C44EE4884DDCB12F0 /* World.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = World.json; sourceTree = "<group>"; };
 		CE434608B5C5AF88BE42A693 /* Studio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Studio.swift; sourceTree = "<group>"; };
 		D6961EFFEFAAC839576CDDF5 /* Stillgood.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Stillgood.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E9682BA5B2070D80838451AB /* ProfileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileStore.swift; sourceTree = "<group>"; };
+		F340B5BDD87346FCADDC69C9 /* World.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = World.swift; sourceTree = "<group>"; };
 		F3576F5F3B5AFC506DA62B2E /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -78,6 +82,8 @@
 				7206FE1AF427DB82C7F00FD6 /* Stillgood.swift */,
 				CE434608B5C5AF88BE42A693 /* Studio.swift */,
 				B4C727AF4ADE272223B5FCD8 /* Sync.swift */,
+				C335593C44EE4884DDCB12F0 /* World.json */,
+				F340B5BDD87346FCADDC69C9 /* World.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -143,6 +149,7 @@
 			files = (
 				1BB4972845D0FEC8E14474AB /* Assets.xcassets in Resources */,
 				3EB884A825E68F2854B3DB17 /* PrivacyInfo.xcprivacy in Resources */,
+				876A29E2072892AEE5F7443A /* World.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -166,6 +173,7 @@
 				0B142DA059B2162E8353B20B /* Stillgood.swift in Sources */,
 				B34F1AEB5582A32BB7ACEA4C /* Studio.swift in Sources */,
 				AEBE6C22545E9D47B72D22DF /* Sync.swift in Sources */,
+				A66045747007081B0F5BCDFF /* World.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -208,7 +216,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -310,7 +318,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;

@@ -19,6 +19,8 @@ targets:
       - AppleSession.swift
       - Sync.swift
       - Scanner.swift
+      - World.swift
+      - World.json
       - Reset.swift
       - index.html
       - App.icns

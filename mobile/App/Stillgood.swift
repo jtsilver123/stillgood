@@ -82,6 +82,7 @@ struct ScanView: View {
   @Environment(Account.self) var account
   @State private var profileOpen = false
   @Environment(Studio.self) var studio
+  @State private var places = [String]()
   @State private var confirmLibrary = false
   @State private var reset = false
   @State private var picking = false
@@ -148,17 +149,13 @@ struct ScanView: View {
             Button("Stop scan") { studio.cancel() }.buttonStyle(.bordered)
           }.panel()
         } else {
-          if !focused {
-            Landscape(key: 0).frame(height: 124).clipShape(.rect(cornerRadius: 22))
-              .accessibilityHidden(true)
-            Text("Which photos should we sort?").titleStyle(35).fixedSize(
-              horizontal: false, vertical: true)
-          }
+          Text("Which photos should we sort?").titleStyle(26).fixedSize(
+            horizontal: false, vertical: true)
           VStack(alignment: .leading, spacing: 12) {
             if !manual {
               HStack {
                 Image(systemName: "magnifyingglass")
-                TextField("Place or date", text: $s.scope.query).focused($focused)
+                TextField("Try Vietnam last October", text: $s.scope.query).focused($focused)
                   .autocorrectionDisabled().textInputAutocapitalization(.never).submitLabel(.search)
                   .onSubmit { focused = false }
                 if !studio.scope.query.isEmpty || studio.scope.range {
@@ -169,9 +166,10 @@ struct ScanView: View {
                 }
               }.frame(minHeight: 44).padding(.horizontal, 15).padding(.vertical, 4).background(
                 .white, in: .rect(cornerRadius: 16))
-              if focused && !studio.scope.suggestions.isEmpty {
+              let suggestions = focused ? studio.scope.suggestions(preferred: places) : []
+              if focused && !suggestions.isEmpty {
                 VStack(spacing: 0) {
-                  ForEach(studio.scope.suggestions, id: \.self) { q in
+                  ForEach(suggestions, id: \.self) { q in
                     Button {
                       studio.scope.choose(q)
                       focused = false
@@ -180,11 +178,11 @@ struct ScanView: View {
                         Text(q)
                         Spacer()
                         Image(systemName: "arrow.up.left")
-                      }.frame(minHeight: 44)
+                      }.frame(minHeight: 44).contentShape(Rectangle())
                     }
                   }
                 }.padding(.horizontal).background(.white, in: .rect(cornerRadius: 15))
-              } else {
+              } else if !focused {
                 ScrollView(.horizontal, showsIndicators: false) {
                   HStack {
                     ForEach(Scope.shortcuts, id: \.self) { q in
@@ -234,14 +232,18 @@ struct ScanView: View {
                   ].compactMap { $0 }.joined(separator: " · ")
                 ).font(.footnote.bold())
               }
-              if !resolved.valid {
+              if !resolved.valid && suggestions.isEmpty {
                 Text(
-                  "Try Japan last November or choose dates. Places include Paris, London, Rome, Tokyo, Japan, Scandinavia and Cabo."
+                  studio.scope.range
+                    ? "Check the dates and use only a place in the search box."
+                    : "No match yet. Try a country, city or date range like Nov 9–17."
                 ).font(
                   .footnote
                 ).foregroundStyle(Color.ember)
-              } else if studio.scope.resolve().place != nil {
-                Text("Approximate GPS region. Use dates alone to include untagged photos.").font(
+              } else if resolved.valid && resolved.place != nil {
+                Text(
+                  "Uses approximate GPS locations. Search by date alone to include photos without a location."
+                ).font(
                   .footnote)
               }
             }
@@ -296,6 +298,10 @@ struct ScanView: View {
               }.padding(.top, 12)
             }
           }
+          if !focused {
+            Landscape(key: 0).frame(height: 104).clipShape(.rect(cornerRadius: 22))
+              .accessibilityHidden(true)
+          }
           Button("Try a sample review", systemImage: "play.circle") { studio.sample() }.frame(
             maxWidth: .infinity, minHeight: 44)
         }
@@ -305,6 +311,31 @@ struct ScanView: View {
         if phase == .active {
           limited = PHPhotoLibrary.authorizationStatus(for: .readWrite) == .limited
         }
+      }
+      .task(id: studio.profile.allowsLibraryScan && studio.scan == nil && scenePhase == .active) {
+        places = []
+        guard studio.profile.allowsLibraryScan, studio.scan == nil, scenePhase == .active,
+          [.authorized, .limited].contains(PHPhotoLibrary.authorizationStatus(for: .readWrite))
+        else { return }
+        let worker = Task.detached(priority: .utility) { () -> [String] in
+          var counts = [String: Int]()
+          for asset in Library.assets(ids: nil) {
+            if Task.isCancelled { return [] }
+            guard let point = asset.location?.coordinate else { continue }
+            for label in World.shared.names(point.latitude, point.longitude) {
+              counts[label, default: 0] += 1
+            }
+          }
+          return counts.keys.sorted {
+            counts[$0]! == counts[$1]! ? $0 < $1 : counts[$0]! > counts[$1]!
+          }
+        }
+        let names = await withTaskCancellationHandler {
+          await worker.value
+        } onCancel: {
+          worker.cancel()
+        }
+        if !Task.isCancelled { places = names }
       }
       .sheet(isPresented: $profileOpen) { ProfileView() }
       .onAppear {

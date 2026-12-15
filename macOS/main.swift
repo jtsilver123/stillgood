@@ -194,6 +194,13 @@ class App:NSObject,NSApplicationDelegate,WKScriptMessageHandler,WKNavigationDele
     if deleted.contains(id){return}
     byID[id]=a
     var row:[String:Any]=["place":"Unknown place","places":[String](),"cat":"Check subject","friends":[String](),"bytes":0,"name":"Photo"]
+    if let point=a.location?.coordinate {
+     let labels=World.shared.names(point.latitude,point.longitude)
+     var terms=row["places"] as? [String] ?? []
+     for label in labels where !terms.contains(label) { terms.append(label) }
+     row["places"]=terms
+     if let name=labels.last,row["place"] as? String == "Unknown place" {row["place"]=name}
+    }
     index[id]=row
     row["motion"]=a.mediaSubtypes.contains(.photoLive);row["burst"]=a.burstIdentifier != nil
     row["fav"]=a.isFavorite;row["w"]=a.pixelWidth;row["h"]=a.pixelHeight;row["u"]=id
