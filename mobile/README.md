@@ -26,6 +26,8 @@ This package contains source code for local development. A physical device needs
 
 ## Scan safely
 
+**Scan all photos** includes iCloud Photos automatically. The first scan asks whether you use a Shared Photo Library. The app remembers your answer locally per profile. If that changes, open **Scan options → Change library setup** before scanning again. With limited Photos access, only authorized photos are scanned.
+
 - If you participate in iCloud Shared Library, use **Choose personal photos** and select only your own items. A library-wide PhotoKit fetch can include shared-library items. Stillgood excludes Shared Albums and hidden photos. Limited Photos access further restricts what can be checked.
 - Place filters cover approximate GPS regions for Paris, London, Rome, Tokyo, Japan, Scandinavia and Cabo. Combine a preset with a month or year, such as “Paris last May”, or use dates alone to include photos without GPS. Manual selection uses precisely the chosen items and ignores filters.
 - Leave the app open while scanning. Stillgood requests iCloud previews as needed, then checks original still files for likely copies. **Check every original** broadens exact detection and can require substantial network use. Prefer Wi-Fi. A unique byte length can rule out exact copies without downloading the original on supported systems.

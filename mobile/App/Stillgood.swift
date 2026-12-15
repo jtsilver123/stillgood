@@ -11,6 +11,7 @@ import SwiftUI
   }
 }
 struct Root: View {
+  @State private var revisit: Match?
   @Environment(Studio.self) var studio
   var body: some View {
     @Bindable var s = studio
@@ -26,7 +27,41 @@ struct Root: View {
         .tag(SectionTab.confirm)
     }.disabled(studio.busy)
       .fullScreenCover(item: $s.visit) { visit in ReviewView(visit: visit) }
-      .sheet(item: $s.zoom) { ZoomView(shot: $0) }
+      .sheet(
+        item: $s.zoom,
+        onDismiss: {
+          if let group = revisit {
+            revisit = nil
+            studio.review(group)
+          }
+        }
+      ) { shot in
+        ZoomView(shot: shot) {
+          VStack(spacing: 8) {
+            if let item = studio.queue.first(where: { $0.id == shot.id }) {
+              let checked = studio.selection.contains(item.id)
+              Text(checked ? "Selected for deletion" : "Queued · Not selected").font(.headline)
+              Button(checked ? "Deselect for deletion" : "Select for deletion") {
+                if checked {
+                  studio.selection.remove(item.id)
+                } else {
+                  studio.selection.insert(item.id)
+                }
+              }.buttonStyle(MainAction())
+            } else {
+              Label("Keeping this photo", systemImage: "checkmark.circle.fill").font(.headline)
+            }
+            if let group = studio.groups.first(where: {
+              $0.shots.contains(where: { $0.id == shot.id })
+            }) {
+              Button("Revisit group") {
+                revisit = group
+                studio.zoom = nil
+              }.frame(minHeight: 44)
+            }
+          }.frame(maxWidth: 580)
+        }
+      }
       .alert(
         "Stillgood",
         isPresented: Binding(
@@ -52,6 +87,29 @@ struct ScanView: View {
   @State private var picking = false
   @State private var picked = [PhotosPickerItem]()
   @FocusState var focused: Bool
+  @Environment(\.scenePhase) private var scenePhase
+  @State private var limited = PHPhotoLibrary.authorizationStatus(for: .readWrite) == .limited
+  private var manual: Bool { studio.profile.libraryMode == .shared }
+  private var scanLabel: String {
+    if manual { return "Choose personal photos" }
+    if studio.scope.range
+      || !studio.scope.query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    {
+      return "Scan matching photos"
+    }
+    return limited ? "Scan allowed photos" : "Scan all photos"
+  }
+  private func setMode(_ mode: LibraryMode?, start: Bool = false) {
+    var updated = studio.profile
+    updated.libraryMode = mode
+    do { try studio.updateProfile(updated) } catch {
+      studio.message = "Couldn’t save the library setting. Please try again."
+      return
+    }
+    if start {
+      if mode == .personal { studio.begin(ids: nil) } else if mode == .shared { picking = true }
+    }
+  }
   var body: some View {
     @Bindable var s = studio
     ScrollView {
@@ -97,88 +155,157 @@ struct ScanView: View {
               horizontal: false, vertical: true)
           }
           VStack(alignment: .leading, spacing: 12) {
-            HStack {
-              Image(systemName: "magnifyingglass")
-              TextField("Paris last May", text: $s.scope.query).focused($focused)
-                .autocorrectionDisabled().submitLabel(.done)
-              if !studio.scope.query.isEmpty {
-                Button("Clear", systemImage: "xmark.circle.fill") { studio.scope.query = "" }
-                  .labelStyle(.iconOnly)
-              }
-            }.padding(15).background(.white, in: .rect(cornerRadius: 16))
-            if focused {
-              VStack(spacing: 0) {
-                ForEach(studio.scope.suggestions, id: \.self) { q in
-                  Button {
-                    studio.scope.query = q
+            if !manual {
+              HStack {
+                Image(systemName: "magnifyingglass")
+                TextField("Place or date", text: $s.scope.query).focused($focused)
+                  .autocorrectionDisabled().textInputAutocapitalization(.never).submitLabel(.search)
+                  .onSubmit { focused = false }
+                if !studio.scope.query.isEmpty || studio.scope.range {
+                  Button("Clear search", systemImage: "xmark.circle.fill") {
+                    studio.scope.clearSearch()
                     focused = false
-                  } label: {
-                    HStack {
-                      Text(q)
-                      Spacer()
-                      Image(systemName: "arrow.up.left")
-                    }.frame(minHeight: 44)
-                  }
+                  }.labelStyle(.iconOnly).font(.title3).frame(minWidth: 44, minHeight: 44)
                 }
-              }.padding(.horizontal).background(.white, in: .rect(cornerRadius: 15))
-            } else {
-              ScrollView(.horizontal, showsIndicators: false) {
-                HStack {
-                  ForEach(Scope.shortcuts, id: \.self) { q in
-                    Button(q) {
-                      studio.scope.query = q == "All photos" ? "" : q
-                      studio.scope.range = false
+              }.frame(minHeight: 44).padding(.horizontal, 15).padding(.vertical, 4).background(
+                .white, in: .rect(cornerRadius: 16))
+              if focused && !studio.scope.suggestions.isEmpty {
+                VStack(spacing: 0) {
+                  ForEach(studio.scope.suggestions, id: \.self) { q in
+                    Button {
+                      studio.scope.choose(q)
+                      focused = false
+                    } label: {
+                      HStack {
+                        Text(q)
+                        Spacer()
+                        Image(systemName: "arrow.up.left")
+                      }.frame(minHeight: 44)
                     }
-                    .font(.subheadline.weight(.medium)).padding(.horizontal, 13).frame(
-                      minHeight: 40
-                    )
-                    .background(
-                      (studio.scope.query.isEmpty ? "All photos" : studio.scope.query) == q
-                        ? Color.mist : .white, in: Capsule())
+                  }
+                }.padding(.horizontal).background(.white, in: .rect(cornerRadius: 15))
+              } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                  HStack {
+                    ForEach(Scope.shortcuts, id: \.self) { q in
+                      Button(q) {
+                        studio.scope.choose(q)
+                        studio.scope.range = false
+                      }
+                      .font(.subheadline.weight(.medium)).padding(.horizontal, 13).frame(
+                        minHeight: 40
+                      )
+                      .background(
+                        (studio.scope.query.isEmpty ? "All photos" : studio.scope.query) == q
+                          ? Color.mist : .white, in: Capsule())
+                    }
                   }
                 }
               }
+              Toggle("Choose dates", isOn: $s.scope.range).tint(.pine)
+                .onChange(of: studio.scope.range) { _, active in
+                  if active {
+                    focused = false
+                    var original = studio.scope
+                    original.range = false
+                    let filter = original.resolve()
+                    if filter.valid {
+                      studio.scope.query = filter.place ?? ""
+                      if let lower = filter.lower, let upper = filter.upper {
+                        studio.scope.start = lower
+                        studio.scope.end = upper.addingTimeInterval(-1)
+                      }
+                    }
+                  }
+                }
+              if studio.scope.range {
+                DatePicker("From", selection: $s.scope.start, displayedComponents: .date)
+                DatePicker("Through", selection: $s.scope.end, displayedComponents: .date)
+              }
+              let resolved = studio.scope.resolve()
+              if resolved.valid, let from = resolved.lower, let until = resolved.upper,
+                !studio.scope.range
+              {
+                Text(
+                  [
+                    resolved.place,
+                    from.formatted(date: .abbreviated, time: .omitted) + " – "
+                      + until.addingTimeInterval(-1).formatted(date: .abbreviated, time: .omitted),
+                  ].compactMap { $0 }.joined(separator: " · ")
+                ).font(.footnote.bold())
+              }
+              if !resolved.valid {
+                Text(
+                  "Try Japan last November or choose dates. Places include Paris, London, Rome, Tokyo, Japan, Scandinavia and Cabo."
+                ).font(
+                  .footnote
+                ).foregroundStyle(Color.ember)
+              } else if studio.scope.resolve().place != nil {
+                Text("Approximate GPS region. Use dates alone to include untagged photos.").font(
+                  .footnote)
+              }
             }
-            Toggle("Choose dates", isOn: $s.scope.range).tint(.pine)
-            if studio.scope.range {
-              DatePicker("From", selection: $s.scope.start, displayedComponents: .date)
-              DatePicker("Through", selection: $s.scope.end, displayedComponents: .date)
-            }
-            if !studio.scope.resolve().valid {
-              Text("Choose a suggested trip, month or year. Use one date range at a time.").font(
-                .footnote
-              ).foregroundStyle(Color.ember)
-            } else if studio.scope.resolve().place != nil {
-              Text("Approximate GPS region. Use dates alone to include untagged photos.").font(
-                .footnote)
-            }
-            DisclosureGroup("Scan options") {
-              Toggle("Check every original", isOn: $s.verifyAll).tint(.pine)
+            Button(scanLabel) {
+              focused = false
+              switch studio.profile.libraryMode {
+              case .personal: studio.begin(ids: nil)
+              case .shared: picking = true
+              case nil: confirmLibrary = true
+              }
+            }.buttonStyle(MainAction()).disabled(!manual && !studio.scope.resolve().valid)
+            Label(
+              manual
+                ? "Pick only your own photos. iCloud photos are included."
+                : "Includes iCloud Photos automatically.", systemImage: "icloud"
+            )
+            .font(.subheadline).foregroundStyle(.secondary)
+            if limited {
               Text(
-                "By default, compare all previews and verify likely copies. Checking every original can download your entire selection from iCloud."
-              ).font(.footnote).foregroundStyle(.secondary)
+                "Photos access is limited. Allow full access in Settings to scan your entire library."
+              ).font(.footnote)
+              Button("Open Settings") {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                  UIApplication.shared.open(url)
+                }
+              }
+            }
+            Divider()
+            DisclosureGroup("Scan options") {
+              VStack(alignment: .leading, spacing: 12) {
+                if studio.profile.libraryMode != nil {
+                  Text(manual ? "Shared Library · Manual selection" : "Personal library only")
+                    .bold()
+                  Button("Change library setup") { setMode(nil) }
+                  Text(
+                    "If you join or leave a Shared Library, change this setting before scanning."
+                  ).font(.footnote).foregroundStyle(.secondary)
+                }
+                if !manual {
+                  Button("Pick individual photos…", systemImage: "photo.on.rectangle") {
+                    focused = false
+                    picking = true
+                  }
+                  Text(
+                    "Manual selection ignores date and place filters. Choose only personal photos."
+                  ).font(.footnote).foregroundStyle(.secondary)
+                }
+                Toggle("Check every original", isOn: $s.verifyAll).tint(.pine)
+                Text(
+                  "The standard scan compares previews and verifies likely duplicates. Checking every original may download your entire selection."
+                ).font(.footnote).foregroundStyle(.secondary)
+              }.padding(.top, 12)
             }
           }
-          Button(
-            studio.scope.query.isEmpty && !studio.scope.range
-              ? "Scan all personal photos" : "Scan matching photos"
-          ) {
-            focused = false
-            if studio.personalOnly { studio.begin(ids: nil) } else { confirmLibrary = true }
-          }.buttonStyle(MainAction()).disabled(!studio.scope.resolve().valid)
-          VStack(alignment: .leading, spacing: 8) {
-            Text("Using iCloud Shared Library?").bold()
-            Text(
-              "Pick only personal photos below. This scans exactly what you pick, regardless of the search above."
-            ).font(.footnote).foregroundStyle(.secondary)
-            Button("Choose personal photos…", systemImage: "photo.on.rectangle") { picking = true }
-              .frame(minHeight: 44)
-          }.panel()
           Button("Try a sample review", systemImage: "play.circle") { studio.sample() }.frame(
             maxWidth: .infinity, minHeight: 44)
         }
       }.frame(maxWidth: 650).padding(20).frame(maxWidth: .infinity)
     }.background(Color.paper).scrollDismissesKeyboard(.interactively)
+      .onChange(of: scenePhase, initial: true) { _, phase in
+        if phase == .active {
+          limited = PHPhotoLibrary.authorizationStatus(for: .readWrite) == .limited
+        }
+      }
       .sheet(isPresented: $profileOpen) { ProfileView() }
       .onAppear {
         if account.onboarding {
@@ -200,16 +327,13 @@ struct ScanView: View {
         }
         studio.begin(ids: ids)
       }
-      .alert("Personal library only?", isPresented: $confirmLibrary) {
-        Button("I don’t use Shared Library") {
-          studio.personalOnly = true
-          studio.begin(ids: nil)
-        }
-        Button("Choose personal photos") { picking = true }
+      .alert("Do you use a Shared Photo Library?", isPresented: $confirmLibrary) {
+        Button("No, scan my library") { setMode(.personal, start: true) }
+        Button("Yes, pick personal photos") { setMode(.shared, start: true) }
         Button("Cancel", role: .cancel) {}
       } message: {
         Text(
-          "A library scan may include iCloud Shared Library photos. If you use Shared Library, choose personal photos manually. Shared Albums and hidden photos are excluded."
+          "Regular iCloud Photos is included either way. A Shared Library lets other people add or delete photos. If you use one, select only your own photos manually. We’ll remember this choice on this device."
         )
       }
       .alert("Clear every saved review?", isPresented: $reset) {

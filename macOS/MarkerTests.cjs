@@ -37,3 +37,18 @@ vm.runInContext(`
 }
 `,env)
 console.log('Exact still check, Live survivor, favorite and hold safeguards passed')
+vm.runInContext(`
+running=false;pending=false;report=null
+el('query').focus=()=>{}
+el('query').value='November'
+el('from').value='2026-11-01'
+el('to').value='2026-11-30'
+const priorChoices=JSON.stringify(D)
+search()
+assert.equal(el('clearSearch').hidden,false)
+clearSearch()
+for(const id of ['query','from','to'])assert.equal(el(id).value,'')
+assert.equal(el('clearSearch').hidden,true)
+assert.equal(JSON.stringify(D),priorChoices)
+`,env)
+console.log('Clearing search resets dates and preserves decisions')

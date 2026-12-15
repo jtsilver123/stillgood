@@ -1,10 +1,15 @@
 import CryptoKit
 import Foundation
 
+enum LibraryMode: String, Codable {
+  case personal, shared
+}
 struct FaceProfile: Codable, Equatable {
   var name = ""
   var references: [Data] = []
   var confirmed: Set<String> = []
+  var libraryMode: LibraryMode?
+  var allowsLibraryScan: Bool { libraryMode == .personal }
   var display: String { name.isEmpty ? "Me" : name }
   mutating func removeFaces() {
     references = []

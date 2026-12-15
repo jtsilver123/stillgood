@@ -30,6 +30,9 @@
 #landing>section,.dashboard{width:min(930px,100%);margin:0 auto}
 #landing h1{font-size:clamp(29px,3.4vw,43px);letter-spacing:-1.3px;margin:8px 0 19px}
 .searchbox{display:flex;align-items:center;background:white;border:1px solid #c7d2c9;box-shadow:0 2px 4px #122a1c08;flex:1;min-width:0;border-radius:13px;padding:0 17px;gap:10px}
+#query::-webkit-search-cancel-button{display:none}
+#clearSearch{padding:6px 10px;font-size:14px;flex:none;color:var(--pine);border:none;background:#edf3ec;border-radius:9px}
+#clearSearch[hidden]{display:none}
 .searchbox:focus-within{border-color:var(--pine);box-shadow:0 0 0 3px #21513717}
 #query{border:none;width:100%;font-size:17px;padding:15px 0;outline:none}
 #go{font-size:16px;min-height:56px;padding:12px 23px;border-radius:13px}
@@ -238,7 +241,7 @@ header{padding:10px 21px}.logo{letter-spacing:-.95px}
 <section id=recap></section><section id=prompt>
 <div class="row wrap" style="justify-content:space-between"><div class=over>PERSONAL LIBRARY</div><label hidden for=identity>My face &nbsp;<select id=identity onchange="changeIdentity(this.value)" style="max-width:220px;padding:6px 12px;border-radius:10px;background:white;color:inherit;font:inherit;border:1px solid #d8ded8"></select></label></div>
 <div class=title><h1>Which photos should we sort?</h1><button id=refresh class=bare onclick="browse()">Refresh photos</button></div>
-<div class="row searchrow"><div class=searchbox><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id=query type=search role=combobox aria-expanded=false aria-autocomplete=list aria-haspopup=listbox aria-controls=suggestions autocomplete=off spellcheck=false placeholder="Search dates, e.g. “last November”" onfocus="showMenu()" onclick="if(!options.length)showMenu()" oninput="search();showMenu()" onblur="closeMenu()" aria-label="Search by date"><div id=suggestions role=listbox aria-label="Photo searches" hidden></div></div><button id=go class=primary onclick="scan()">Scan photos</button></div>
+<div class="row searchrow"><div class=searchbox><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id=query type=search role=combobox aria-expanded=false aria-autocomplete=list aria-haspopup=listbox aria-controls=suggestions autocomplete=off spellcheck=false placeholder="Search dates, e.g. “last November”" onfocus="showMenu()" onclick="if(!options.length)showMenu()" oninput="search();showMenu()" onblur="closeMenu()" aria-label="Search by date"><button id=clearSearch hidden type=button aria-label="Clear search and dates" title="Clear search and dates" onclick="clearSearch()">Clear</button><div id=suggestions role=listbox aria-label="Photo searches" hidden></div></div><button id=go class=primary onclick="scan()">Scan photos</button></div>
 <div class="row wrap examples"><button onclick="suggest('')">Everything</button><button onclick="suggest('Last 30 days')">Last 30 days</button><button onclick="el('dates').hidden=!el('dates').hidden">Pick dates</button></div>
 <div class=row hidden id=dates><label>From <input type=date id=from onchange="search()"></label><label>Through <input type=date id=to onchange="search()"></label><button onclick="el('from').value=el('to').value='';search()">Clear dates</button></div>
 <div id=summary role=status></div>
@@ -472,7 +475,16 @@ function catalogReady(rows,last=null,bookmark=null,resume=false,me=''){
  indexTerms(rows);pending=false;unlock();tab='scan';report=null;A=[];D={};label='';undoLog=[];statusText('Press / to search or ? for shortcuts.');el('message').textContent='On this Mac'
  render();search();send("progressSettings",{kind:"ready"})
 }
+function clearSearch(){
+ if(running)return
+ el('dates').hidden=true
+ suggest('')
+ el('query').focus()
+ closeMenu()
+}
 function search(){
+ el('clearSearch').hidden=!['query','from','to'].some(id=>el(id).value)
+
  if(running||!catalog.length&&pending)return
  const r=scopeFor(el('query').value.trim())
  searchResult=r

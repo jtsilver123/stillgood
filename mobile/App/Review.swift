@@ -15,6 +15,12 @@ struct ReviewView: View {
   @State var selected: String?
   @State var loaded = Set<String>()
   @State var zoom: Shot?
+  @State private var enlargedID: String?
+  @State private var pendingChoice: Decision?
+  private func finishZoom(_ decision: Decision) {
+    pendingChoice = decision
+    zoom = nil
+  }
   @State var holding = false
   @State var advanced = false
   @State var repeatTask: Task<Void, Never>?
@@ -132,6 +138,8 @@ struct ReviewView: View {
                   }.accessibilityLabel("Choose photo \(idx+1)")
                     .overlay(alignment: .topTrailing) {
                       Button {
+                        stop()
+                        enlargedID = shot.id
                         zoom = shot
                       } label: {
                         Image(systemName: "arrow.up.left.and.arrow.down.right").foregroundStyle(
@@ -221,7 +229,70 @@ struct ReviewView: View {
         studio.clock(new == .active)
       }
       .sensoryFeedback(.selection, trigger: selected)
-      .sheet(item: $zoom) { ZoomView(shot: $0) }
+      .sheet(
+        item: $zoom,
+        onDismiss: {
+          if let choice = pendingChoice {
+            pendingChoice = nil
+            commit(choice)
+          }
+        }
+      ) { initial in
+        if let g = group,
+          let index = g.shots.firstIndex(where: { $0.id == (enlargedID ?? initial.id) })
+        {
+          let shot = g.shots[index]
+          let extras = g.extras(keeping: shot.id)
+          let ready = g.shots.allSatisfy { loaded.contains($0.id) }
+          ZoomView(shot: shot) {
+            VStack(spacing: 6) {
+              HStack {
+                Button {
+                  enlargedID = g.shots[index - 1].id
+                } label: {
+                  Image(systemName: "chevron.left").frame(width: 44, height: 44)
+                }.accessibilityLabel("Previous photo").disabled(index == 0)
+                Spacer()
+                VStack {
+                  Text("Photo \(index+1) of \(g.shots.count)").font(.headline)
+                  if index == 0, let suggestion = g.suggestion {
+                    Text(
+                      suggestion.high
+                        ? "Top pick · High confidence" : "Top pick · Medium confidence"
+                    ).font(.caption.bold())
+                  }
+                }
+                Spacer()
+                Button {
+                  enlargedID = g.shots[index + 1].id
+                } label: {
+                  Image(systemName: "chevron.right").frame(width: 44, height: 44)
+                }.accessibilityLabel("Next photo").disabled(index + 1 == g.shots.count)
+              }
+              if !ready {
+                Text("View every preview in the group before queuing extras.").font(.caption)
+              } else if extras.isEmpty {
+                Text("The other photos are protected.").font(.caption)
+              } else {
+                if extras.contains(where: { $0.live }) {
+                  Text("Live Photo clips and sound can differ.").font(.caption)
+                }
+                if g.shots.count > extras.count + 1 {
+                  Text("Protected photos also stay.").font(.caption)
+                }
+                Button("Keep this · Queue \(extras.count) for deletion") {
+                  finishZoom(.keep(shot.id))
+                }.buttonStyle(MainAction())
+              }
+              HStack {
+                Button("Keep all") { finishZoom(.all) }
+                Spacer()
+                Button("Decide later") { finishZoom(.later) }
+              }.font(.headline).frame(minHeight: 44)
+            }.frame(maxWidth: 580)
+          }
+        }
+      }
   }
 }
 

@@ -11,6 +11,22 @@ import Foundation
     precondition(!Scope(query: "invalid").resolve().valid)
     precondition(
       Scope(query: "Last month").resolve(now: now).accepts(may, latitude: nil, longitude: nil))
+    var search = Scope(query: "Japan   Nov")
+    precondition(search.suggestions.contains("Japan November"))
+    precondition(
+      Scope(query: "Nov 2019 in Japan").resolve(now: now).lower
+        == Scope(query: "Japan last November").resolve(now: now).lower)
+    precondition(Scope(query: "Japan last November").resolve(now: now).place == "Japan")
+    precondition(!Scope(query: "JapanXYZ").resolve().valid)
+    search.range = true
+    search.choose("Last month")
+    precondition(!search.range)
+    search.range = true
+    search.clearSearch()
+    precondition(
+      !search.range && search.query.isEmpty
+        && search.resolve().accepts(nil, latitude: nil, longitude: nil))
+    print("Search suggestions, month, location and clear passed")
     func shot(
       _ id: String, _ gray: UInt8, live: Bool = false, fav: Bool = false, lock: Bool = false
     ) -> Shot {
@@ -27,7 +43,18 @@ import Foundation
     let second = ProfileStore(user: "two", base: folder)
     let guest = ProfileStore(user: nil, base: folder)
     var profile = FaceProfile(name: "A", references: [Data([1])], confirmed: ["b"])
+    let legacy = try JSONDecoder().decode(
+      FaceProfile.self, from: Data(#"{"name":"A","references":[],"confirmed":[]}"#.utf8))
+    precondition(!legacy.allowsLibraryScan && legacy.libraryMode == nil)
+    profile.libraryMode = .shared
     try user.write(profile)
+    let shared = try user.read()
+    precondition(!shared.allowsLibraryScan && shared.libraryMode == .shared)
+    profile.libraryMode = .personal
+    try user.write(profile)
+    let personal = try user.read()
+    precondition(personal.allowsLibraryScan)
+    print("First use, shared guard and remembered personal library passed")
     try guest.write(FaceProfile(name: "G"))
     let stored = try user.read()
     let blank = try second.read()

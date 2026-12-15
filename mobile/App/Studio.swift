@@ -36,7 +36,6 @@ struct Visit: Identifiable {
   var filter = ReviewFilter.all
   var deleted = 0
   var focusedID: String?
-  var personalOnly = false
   var startTime: Date?
   var elapsed: TimeInterval = 0
 
@@ -235,7 +234,6 @@ struct Visit: Identifiable {
     tab = .scan
     scope = Scope()
     info = ""
-    personalOnly = false
   }
   func load(_ matches: [Match], sample: Bool) {
     cancelProgress()
@@ -273,7 +271,7 @@ struct Visit: Identifiable {
     scan = nil
   }
   func begin(ids: [String]?) {
-    guard scan == nil, !busy, ids != nil || personalOnly else { return }
+    guard scan == nil, !busy, ids.map({ !$0.isEmpty }) ?? profile.allowsLibraryScan else { return }
     let filter = ids == nil ? scope.resolve() : Scope.Filter()
     guard filter.valid else {
       message = "Use a suggested location, a month and year, or the date picker."

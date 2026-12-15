@@ -11,15 +11,30 @@ struct Scope {
     "January February March April May June July August September October November December".split(
       separator: " "
     ).map(String.init)
+  mutating func clearSearch() {
+    self = Scope()
+  }
+  mutating func choose(_ text: String) {
+    query = text == "All photos" ? "" : text
+    if range && !Self.trips.contains(text) { range = false }
+  }
+  private var tokens: [String] {
+    query.lowercased().split { $0.isWhitespace || ",.".contains($0) }.map(String.init)
+  }
   var suggestions: [String] {
-    let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-    let choices =
-      Self.shortcuts + Self.trips + Self.months
-      + Self.trips.flatMap { place in Self.months.map { place + " last " + $0 } }
-    var seen = Set<String>()
+    let q = tokens
+    guard !q.isEmpty else { return Self.shortcuts }
+    var choices = Self.shortcuts + Self.trips + Self.months
+    if let place = Self.trips.first(where: { q.contains($0.lowercased()) }) {
+      choices += Self.months.map { place + " " + $0 }
+      choices += Self.months.map { place + " last " + $0 }
+      choices += Self.shortcuts.dropFirst().map { place + " " + $0 }
+    }
     return Array(
-      choices.filter { (q.isEmpty || $0.lowercased().hasPrefix(q)) && seen.insert($0).inserted }
-        .prefix(5))
+      choices.filter { candidate in
+        let parts = candidate.lowercased().split(separator: " ")
+        return q.count <= parts.count && zip(q, parts).allSatisfy { $1.hasPrefix($0) }
+      }.prefix(4))
   }
   struct Filter {
     var place: String?
@@ -49,18 +64,32 @@ struct Scope {
   func resolve(now: Date = Date()) -> Filter {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = .current
-    var text = query.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+    var parts = tokens
     var f = Filter()
-    for place in Self.trips where text.hasPrefix(place.lowercased()) {
+    if let place = Self.trips.first(where: { parts.contains($0.lowercased()) }),
+      let i = parts.firstIndex(of: place.lowercased())
+    {
       f.place = place
-      text = String(text.dropFirst(place.count)).trimmingCharacters(in: .whitespaces)
-      break
+      parts.remove(at: i)
+      parts.removeAll { ["in", "from", "trip", "to", "photos", "of"].contains($0) }
     }
+    let text = parts.joined(separator: " ")
     let today = calendar.startOfDay(for: now)
     if range {
       f.lower = calendar.startOfDay(for: start)
       f.upper = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: end))
-      f.valid = start <= end && ["", "all photos", "trip"].contains(text)
+      f.valid =
+        calendar.startOfDay(for: start) <= calendar.startOfDay(for: end)
+        && ["", "all photos"].contains(text)
+    } else if ["today", "yesterday"].contains(text) {
+      f.lower = calendar.date(byAdding: .day, value: text == "today" ? 0 : -1, to: today)
+      f.upper = f.lower.flatMap { calendar.date(byAdding: .day, value: 1, to: $0) }
+    } else if ["this year", "last year", "this month"].contains(text) {
+      let component: Calendar.Component = text == "this month" ? .month : .year
+      let span = calendar.dateInterval(of: component, for: today)!
+      f.lower =
+        text == "last year" ? calendar.date(byAdding: .year, value: -1, to: span.start) : span.start
+      f.upper = text == "last year" ? span.start : span.end
     } else if text == "last 30 days" {
       f.lower = calendar.date(byAdding: .day, value: -29, to: today)
       f.upper = calendar.date(byAdding: .day, value: 1, to: today)
@@ -69,7 +98,7 @@ struct Scope {
     {
       f.lower = span.start
       f.upper = span.end
-    } else if !["", "all photos", "trip"].contains(text) {
+    } else if !["", "all photos"].contains(text) {
       var words = text.split(separator: " ").map(String.init)
       let last = words.first == "last"
       if last { words.removeFirst() }

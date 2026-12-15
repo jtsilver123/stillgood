@@ -112,15 +112,17 @@ struct PhotoView: View {
     }
   }
 }
-struct ZoomView: View {
+struct ZoomView<Actions: View>: View {
   let shot: Shot
+  @ViewBuilder let actions: () -> Actions
   @Environment(\.dismiss) var dismiss
   @State var scale: CGFloat = 1
   @State var shift: CGSize = .zero
   var body: some View {
     ZStack(alignment: .topTrailing) {
       Color.black.ignoresSafeArea()
-      PhotoView(shot: shot, large: true, fit: true).scaleEffect(scale).offset(shift)
+      PhotoView(shot: shot, large: true, fit: true).id(shot.id).scaleEffect(scale).offset(shift)
+        .clipped()
         .gesture(
           MagnifyGesture().onChanged { scale = min(5, max(1, $0.magnification)) }.onEnded { _ in
             if scale == 1 { shift = .zero }
@@ -132,6 +134,14 @@ struct ZoomView: View {
           scale = scale > 1 ? 1 : 2
         }
       Button("Done") { dismiss() }.buttonStyle(.borderedProminent).padding()
+    }
+    .onChange(of: shot.id) {
+      scale = 1
+      shift = .zero
+    }
+    .safeAreaInset(edge: .bottom, spacing: 0) {
+      actions().padding(.horizontal).padding(.vertical, 8).frame(maxWidth: .infinity)
+        .background(Color.paper)
     }
   }
 }
